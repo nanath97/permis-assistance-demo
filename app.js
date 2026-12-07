@@ -49,6 +49,7 @@ const ICONS = {
   upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
   file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
 };
 const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 const BRAND = 'Dashboard Permis';
@@ -410,6 +411,7 @@ function pageClient(id) {
       </div>
       <div class="sheet-actions">
         <a class="btn" href="#/depot/${c.token}" target="_blank" rel="noopener">${icon('eye')}Voir la page client</a>
+        <button class="btn" id="send-mail">${icon('mail')}Envoyer un email</button>
         <button class="btn btn-primary" id="copy-link">${icon('link')}Copier le lien de dépôt</button>
       </div>
     </div>
@@ -560,6 +562,40 @@ function renderDepot(app, tok) {
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files.length) handle(e.dataTransfer.files); };
 }
 
+/* ---------- Modale email personnalisé ----------
+   Démo : l'envoi est simulé. En production, le bouton "Envoyer" appellera
+   un petit serveur qui envoie le message depuis le Gmail de l'assistante. */
+function openMail(c) {
+  const bg = document.createElement('div');
+  bg.className = 'modal-bg';
+  bg.innerHTML = `
+    <form class="modal" id="mail-form">
+      <h2>Envoyer un email</h2>
+      <div class="stack" style="gap:12px">
+        <label class="field">Destinataire<input name="to" type="email" required value="${esc(c.email)}"></label>
+        <label class="field">Objet<input name="subject" required placeholder="Ex. : Information sur votre dossier"></label>
+        <label class="field">Message<textarea name="body" required style="min-height:200px">Bonjour ${esc(c.prenom)},\n\n\n\nBien cordialement,\nLyndia</textarea></label>
+      </div>
+      <p class="muted small" style="margin:12px 0 0">Le message partira depuis votre adresse Gmail. <b>Démo :</b> aucun email n'est réellement envoyé.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Annuler</button>
+        <button type="submit" class="btn btn-primary">${icon('mail')}Envoyer</button>
+      </div>
+    </form>`;
+  document.body.appendChild(bg);
+  const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('[data-close]')) close(); });
+  $('input[name=subject]', bg).focus();
+  $('#mail-form', bg).onsubmit = e => {
+    e.preventDefault();
+    const to = new FormData(e.target).get('to');
+    close();
+    toast(`Email envoyé à ${to} (simulation)`);
+  };
+}
+
 /* ---------- Modale nouveau client ---------- */
 function openNewClient() {
   const bg = document.createElement('div');
@@ -673,6 +709,7 @@ function bind(parts, params) {
       c.documents = c.documents.filter(d => d.id !== b.dataset.delDoc);
       save(); rerender();
     }));
+    $('#send-mail').addEventListener('click', () => openMail(c));
     $('#copy-link').addEventListener('click', async () => {
       const ok = await copyText(depotLink(c));
       toast(ok ? 'Lien de dépôt copié ✓' : depotLink(c));
