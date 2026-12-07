@@ -1,5 +1,5 @@
 /* =========================================================
-   Permis Assistance — démo d'espace de gestion
+   Dashboard Permis — démo d'espace de gestion
    Données fictives, stockées uniquement dans le navigateur (localStorage).
    Aucun envoi réel de message, aucune base de données.
    ========================================================= */
@@ -34,11 +34,24 @@ const PIECES = [
 
 const DOC_TYPES = ['Permis de conduire', "Carte d'identité", 'Justificatif de domicile', 'Relevé RII', 'Lettre 48SI', 'Photo e-photo', 'Avis médical', 'Autre'];
 
-const AVATAR_COLORS = ['#3b5bdb', '#0c8599', '#d6336c', '#e67700', '#7048e8', '#2b8a3e', '#c2255c', '#1971c2'];
+const AVATAR_COLORS = ['#3d5a73', '#2c5f5d', '#7a4b4b', '#8a6a3a', '#55607a', '#4f6b52', '#6b5770', '#5a6b7a'];
 
 /* ---------- Utilitaires ---------- */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+const ICONS = {
+  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+};
+const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+const BRAND = 'Dashboard Permis';
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -235,14 +248,14 @@ function layout(active, content) {
   return `
   <div class="layout">
     <aside class="sidebar">
-      <a href="#/" class="brand"><span class="brand-logo">🚗</span><span>Permis Assistance<small>Espace de gestion</small></span></a>
+      <a href="#/" class="brand"><span class="brand-logo">DP</span><span>${BRAND}<small>Espace de gestion</small></span></a>
       <nav class="nav">
-        <a href="#/" class="${active === 'dashboard' ? 'active' : ''}">📊 <span class="lbl-long">Tableau de bord</span></a>
-        <a href="#/clients" class="${active === 'clients' ? 'active' : ''}">👥 <span class="lbl-long">Clients</span></a>
+        <a href="#/" class="${active === 'dashboard' ? 'active' : ''}">${icon('dashboard')}<span class="lbl-long">Tableau de bord</span></a>
+        <a href="#/clients" class="${active === 'clients' ? 'active' : ''}">${icon('users')}<span class="lbl-long">Clients</span></a>
       </nav>
       <div class="sidebar-foot">
         Version de démonstration<br>Données fictives, aucun envoi réel.
-        <br><button id="reset">↺ Réinitialiser la démo</button>
+        <br><button id="reset">Réinitialiser la démo</button>
       </div>
     </aside>
     <main class="main">${content}</main>
@@ -264,14 +277,14 @@ function pageDashboard() {
 
   return `
     <div class="page-head">
-      <div><h1>Bonjour 👋</h1><p class="muted">Nous sommes le ${today}. Voici l'état de vos dossiers.</p></div>
-      <button class="btn btn-primary" data-new>＋ Nouveau client</button>
+      <div><h1>Bonjour Lyndia</h1><p class="muted">Nous sommes le ${today}. Voici l'état de vos dossiers.</p></div>
+      <button class="btn btn-primary" data-new>${icon('plus')}Nouveau client</button>
     </div>
 
     <div class="grid grid-4">
       ${counts.map(s => `
-        <a class="card stat" href="#/clients?statut=${encodeURIComponent(s.id)}">
-          <span class="label"><span class="dot bg-${s.cls}"></span>${s.id}</span>
+        <a class="card stat st-${s.cls}" href="#/clients?statut=${encodeURIComponent(s.id)}">
+          <span class="label">${s.id}</span>
           <span class="value">${s.n}</span>
           <span class="muted small">dossier${s.n > 1 ? 's' : ''}</span>
         </a>`).join('')}
@@ -326,8 +339,8 @@ function pageDashboard() {
             ${clients.filter(c => c.statut === 'Pièces manquantes').map(c => `
               <a class="list-item" href="#/clients/${c.id}">
                 <div class="grow"><b>${esc(c.prenom)} ${esc(c.nom)}</b><div class="muted small">${missingPieces(c).length} pièce(s) manquante(s)</div></div>
-                <span>→</span>
-              </a>`).join('') || '<div class="empty">Rien d\'urgent 🎉</div>'}
+                <span class="arrow">→</span>
+              </a>`).join('') || '<div class="empty">Rien d\'urgent pour le moment.</div>'}
           </div>
         </div>
       </div>
@@ -341,7 +354,7 @@ function pageClients(params) {
   return `
     <div class="page-head">
       <div><h1>Clients</h1><p class="muted">${clients.length} dossiers au total</p></div>
-      <button class="btn btn-primary" data-new>＋ Nouveau client</button>
+      <button class="btn btn-primary" data-new>${icon('plus')}Nouveau client</button>
     </div>
     <div class="toolbar">
       <div class="search"><input id="q" type="search" placeholder="Rechercher un nom, un email, un téléphone…" value="${esc(q)}" autocomplete="off"></div>
@@ -395,8 +408,8 @@ function pageClient(id) {
         <div class="muted small">Dossier créé le ${fmtDate(c.createdAt)} · <span class="pill s-${statutCls(c.statut)}">${c.statut}</span> <span class="saved">✓ Enregistré</span></div>
       </div>
       <div class="sheet-actions">
-        <a class="btn" href="#/depot/${c.token}" target="_blank" rel="noopener">👁 Voir la page client</a>
-        <button class="btn btn-primary" id="copy-link">🔗 Copier le lien de dépôt</button>
+        <a class="btn" href="#/depot/${c.token}" target="_blank" rel="noopener">${icon('eye')}Voir la page client</a>
+        <button class="btn btn-primary" id="copy-link">${icon('link')}Copier le lien de dépôt</button>
       </div>
     </div>
 
@@ -434,7 +447,7 @@ function pageClient(id) {
           </div>
           <div class="upload-row">
             <select id="doc-type">${DOC_TYPES.map(t => `<option>${t}</option>`).join('')}</select>
-            <button class="btn" id="upload-btn">⬆ Ajouter des fichiers</button>
+            <button class="btn" id="upload-btn">${icon('upload')}Ajouter des fichiers</button>
             <input type="file" id="file-input" multiple hidden>
           </div>
           <p class="muted small" style="margin:10px 0 0">Upload simulé : seuls le nom et la taille du fichier sont conservés dans cette démo.</p>
@@ -466,8 +479,8 @@ function pageClient(id) {
             <div class="reminder lvl-${r.lvl} ${r.sent ? 'sent' : ''}">
               <div class="reminder-top">
                 <b>J-${r.j}</b><span class="lvl">${r.label}</span>
-                <span class="channel ch-mail">✉ Mail</span><span class="channel ch-wa">💬 WhatsApp</span>
-                <span class="state">${r.sent ? '✓ Envoyée' : '⏱ Programmée'} · ${fmtDate(r.when, { day: 'numeric', month: 'short' })} ${fmtTime(r.when)}</span>
+                <span class="channel ch-mail">Mail</span><span class="channel ch-wa">WhatsApp</span>
+                <span class="state">${r.sent ? 'Envoyée' : 'Programmée'} · ${fmtDate(r.when, { day: 'numeric', month: 'short' })} ${fmtTime(r.when)}</span>
               </div>
               <p>${esc(r.text)}</p>
             </div>`).join('')}</div>
@@ -475,7 +488,7 @@ function pageClient(id) {
         </div>
 
         <div class="card">
-          <div class="card-head"><h2>Notes personnelles</h2><span class="muted small">🔒 visibles par vous seule</span></div>
+          <div class="card-head"><h2>Notes personnelles</h2><span class="muted small">Visibles par vous seule</span></div>
           <textarea data-field="notes" placeholder="Vos notes sur ce dossier…">${esc(c.notes)}</textarea>
         </div>
       </div>
@@ -500,7 +513,7 @@ function docItem(d, admin) {
 /* ---------- Page publique de dépôt ---------- */
 function renderDepot(app, tok) {
   const c = clients.find(x => x.token === tok);
-  const brand = `<div class="brand"><span class="brand-logo">🚗</span><span>Permis Assistance<small>Dépôt sécurisé de documents</small></span></div>`;
+  const brand = `<div class="brand"><span class="brand-logo">DP</span><span>${BRAND}<small>Dépôt sécurisé de documents</small></span></div>`;
   if (!c) {
     app.innerHTML = `<div class="public">${brand}<div class="card public-card"><h1>Lien invalide</h1><p class="muted">Ce lien de dépôt n'existe pas ou a expiré. Merci de contacter votre assistante.</p></div></div>`;
     return;
@@ -510,19 +523,19 @@ function renderDepot(app, tok) {
     <div class="public">
       ${brand}
       <div class="card public-card">
-        <h1>Bonjour ${esc(c.prenom)} ${esc(c.nom)} 👋</h1>
+        <h1>Bonjour ${esc(c.prenom)} ${esc(c.nom)}</h1>
         <p class="muted" style="margin:0">Déposez ici les documents demandés pour votre dossier <b>« ${esc(c.service)} »</b>. Vous pouvez envoyer des photos prises avec votre téléphone ou des fichiers PDF.</p>
         <label class="field" style="margin-top:20px">Type de document
           <select id="pub-type">${DOC_TYPES.map(t => `<option>${t}</option>`).join('')}</select>
         </label>
         <div class="dropzone" id="drop">
-          <div class="big">📄</div>
+          ${icon('file')}
           <b>Touchez pour choisir vos fichiers</b>
           <span class="muted small">ou glissez-les ici · PDF, JPG, PNG</span>
         </div>
         <input type="file" id="pub-file" multiple accept=".pdf,.jpg,.jpeg,.png,.heic,image/*" hidden>
         <div class="sent-list" id="sent"></div>
-        <div class="secure">🔒 Lien personnel et confidentiel — vos documents ne sont visibles que par votre assistante.</div>
+        <div class="secure">${icon('lock')}Lien personnel et confidentiel — vos documents ne sont visibles que par votre assistante.</div>
       </div>
       <p class="demo-banner">Démo : l'envoi est simulé, aucun fichier n'est réellement transmis.</p>
     </div>`;

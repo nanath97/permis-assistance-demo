@@ -1,4 +1,4 @@
-# Permis Assistance — démo d'espace de gestion
+# Dashboard Permis — démo d'espace de gestion
 
 Démo statique (HTML / CSS / JS pur, sans dépendance ni build).
 Données fictives stockées dans le navigateur (localStorage) : aucune base de données, aucun envoi réel de message.
