@@ -232,6 +232,7 @@ function parseRoute() {
 function render() {
   const { parts, params } = parseRoute();
   const app = $('#app');
+  document.title = parts[0] === 'depot' ? 'Lyndia Assistance' : BRAND;
   if (parts[0] === 'depot') return renderDepot(app, parts[1]);
 
   let page = 'dashboard', html;
