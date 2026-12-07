@@ -1,0 +1,11 @@
+# Déploiement Render : site statique (aucun build nécessaire)
+services:
+  - type: web
+    name: permis-assistance-demo
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex
