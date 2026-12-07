@@ -513,7 +513,7 @@ function docItem(d, admin) {
 /* ---------- Page publique de dépôt ---------- */
 function renderDepot(app, tok) {
   const c = clients.find(x => x.token === tok);
-  const brand = `<div class="brand"><span class="brand-logo">DP</span><span>${BRAND}<small>Dépôt sécurisé de documents</small></span></div>`;
+  const brand = `<div class="brand"><span class="brand-logo">LA</span><span>Lyndia Assistance<small>Dépôt sécurisé de documents</small></span></div>`;
   if (!c) {
     app.innerHTML = `<div class="public">${brand}<div class="card public-card"><h1>Lien invalide</h1><p class="muted">Ce lien de dépôt n'existe pas ou a expiré. Merci de contacter votre assistante.</p></div></div>`;
     return;
